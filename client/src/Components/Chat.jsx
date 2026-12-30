@@ -14,7 +14,8 @@ export default function Chat() {
         const text = message.trim()
         if (!text || loading) return
 
-        setMessages((prev) => [...prev, { role: 'user', text }])
+        const nextMessages = [...messages, { role: 'user', text }]
+        setMessage(nextMessages)
         setMessage('')
         setError('')
         setLoading(true)
@@ -23,7 +24,7 @@ export default function Chat() {
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text }),
+                body: JSON.stringify({ messages: nextMessages.slice(-19) }),
             })
             const data = await res.json()
             if (!res.ok) throw new Error(data.error)

@@ -1,12 +1,19 @@
 const { GoogleGenAI } = require("@google/genai")
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 
-const MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite"]
+const MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash"]
 
-const SYSTEM =
-    "You are a friendly assistant for a small online shop. Keep answers short. You cannot see products, prices, stock or orders yet. If asked about them, say so honestly and never guess.";
+const SYSTEM = `You are a friendly assistant for a small online shop. Keep answers short.
 
-async function askAI(message) {
+Use what the customer has told you earlier in this conversation, such as their name, size or preferences. If they ask about something they already told you, answer from the conversation.
+
+You do not have access to products, prices, stock or orders yet. If asked about them, say so honestly and never guess.`;
+
+async function askAI(messages) {
+    const input = messages.map((m) => ({
+        type: m.role === "user" ? "user_input" : "model_output",
+        content: [{ type: "text", text: m.text }],
+    }))
     let lastError
 
     for (const model of MODELS) {
@@ -14,7 +21,8 @@ async function askAI(message) {
             const interaction = await ai.interactions.create(
                 {
                     model,
-                    input: message,
+                    input,
+                    store: false,
                     system_instruction: SYSTEM,
                     generation_config: { max_output_tokens: 1000, thinking_level: "low" },
 

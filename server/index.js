@@ -9,14 +9,28 @@ const PORT = process.env.port || 5000
 app.use(cors())
 app.use(express.json())
 
+function isValidMessage(m) {
+    return (
+        (m?.role === "user" || m?.role === "ai") &&
+        typeof m.text === "string" &&
+        m.text.trim() !== "" &&
+        m.text.length <= (m.role == "user" ? 2000 : 8000)
+    )
+}
 
 app.post("/api/chat", async (req, res) => {
-    const message = req.body?.message
+    const messages = req.body?.messages
 
-    if (typeof message !== "string" || !message.trim() || message.length > 2000)
-        return res.status(400).json({ error: "Send a message under 2,000 characters" })
+    if (
+        !Array.isArray(messages) ||
+        messages.length === 0 ||
+        messages.length > 19 ||
+        !messages.every(isValidMessage) ||
+        messages.at(-1).role !== "user"
+    )
+        return res.status(400).json({ error: "Invalid message" })
     try {
-        const reply = await askAI(message)
+        const reply = await askAI(messages)
         res.json({ reply })
     }
 
