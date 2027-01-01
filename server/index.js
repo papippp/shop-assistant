@@ -1,5 +1,6 @@
 require("dotenv").config()
 const { askAI } = require("./ai")
+const { searchProducts } = require("./products")
 const express = require("express")
 const cors = require("cors")
 
@@ -37,6 +38,16 @@ app.post("/api/chat", async (req, res) => {
     catch (err) {
         console.error(err)
         res.status(500).json({ error: "AI request failed" })
+    }
+})
+
+app.get("/api/products", async (req, res) => {
+    try {
+        res.json(await searchProducts(String(req.query.search || "")))
+    }
+    catch (err) {
+        console.error(err)
+        res.status(500).json({ error: "could not load products" })
     }
 })
 
